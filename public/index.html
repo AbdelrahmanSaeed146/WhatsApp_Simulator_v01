@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Simulator — 3yadti Dev</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <span class="brand-icon">💬</span>
+      <div>
+        <h1>WhatsApp Simulator</h1>
+        <p>3yadti / Rezrv — Dev &amp; Staging Only</p>
+      </div>
+    </div>
+    <span class="header-warn">⚠ No real messages are sent</span>
+    <button class="btn btn-ghost btn-sm" onclick="App.refresh()">↻ Refresh</button>
+  </header>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="dashboard"     onclick="App.tab('dashboard')">Dashboard</button>
+    <button class="nav-btn"        data-tab="inbox"         onclick="App.tab('inbox')">Inbox</button>
+    <button class="nav-btn"        data-tab="conversations" onclick="App.tab('conversations')">Conversations</button>
+    <button class="nav-btn"        data-tab="otp"           onclick="App.tab('otp')">OTP Helper</button>
+    <button class="nav-btn"        data-tab="test-send"     onclick="App.tab('test-send')">Test Send</button>
+    <button class="nav-btn"        data-tab="cleanup"       onclick="App.tab('cleanup')">Cleanup</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- ── Dashboard ──────────────────────────────────────────────────── -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="s-total">—</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-today">—</div><div class="stat-lbl">Today</div></div>
+        <div class="stat-card danger"><div class="stat-val" id="s-failed">—</div><div class="stat-lbl">Failed</div></div>
+        <div class="stat-card info"><div class="stat-val" id="s-otp">—</div><div class="stat-lbl">OTP</div></div>
+      </div>
+      <div class="section-grid">
+        <div class="card"><h3>By Category</h3><div id="d-category"></div></div>
+        <div class="card"><h3>By Status</h3><div id="d-status"></div></div>
+        <div class="card"><h3>Recent Messages</h3><div id="d-recent"></div></div>
+      </div>
+    </div>
+
+    <!-- ── Inbox ────────────────────────────────────────────────────────── -->
+    <div id="tab-inbox" class="tab-content">
+      <div class="filters-bar">
+        <input  class="inp inp-flex" id="f-phone"    placeholder="Filter by phone…"    oninput="App.filter()">
+        <select class="sel"          id="f-template" onchange="App.filter()"><option value="">All templates</option></select>
+        <select class="sel"          id="f-category" onchange="App.filter()">
+          <option value="">All categories</option>
+          <option value="authentication">Authentication</option>
+          <option value="utility">Utility</option>
+          <option value="marketing">Marketing</option>
+        </select>
+        <select class="sel" id="f-status" onchange="App.filter()">
+          <option value="">All statuses</option>
+          <option value="simulated">Simulated</option>
+          <option value="sent">Sent</option>
+          <option value="delivered">Delivered</option>
+          <option value="read">Read</option>
+          <option value="failed">Failed</option>
+        </select>
+        <input class="inp inp-flex" id="f-search" placeholder="Search…" oninput="App.filter()">
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>Phone</th><th>Template</th><th>Category</th>
+            <th>Status</th><th>Created</th><th>Preview</th>
+          </tr></thead>
+          <tbody id="inbox-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Conversations ─────────────────────────────────────────────────── -->
+    <div id="tab-conversations" class="tab-content">
+      <div class="conv-layout">
+        <div class="conv-list" id="conv-list"></div>
+        <div class="conv-thread" id="conv-thread">
+          <div class="empty-state">Select a conversation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OTP Helper ────────────────────────────────────────────────────── -->
+    <div id="tab-otp" class="tab-content">
+      <div class="card">
+        <h3>Lookup OTP by Phone</h3>
+        <div class="otp-lookup">
+          <input class="inp inp-flex" id="otp-phone" placeholder="+2010xxxxxxx"
+            onkeydown="if(event.key==='Enter') App.lookupOtp()">
+          <button class="btn btn-green" onclick="App.lookupOtp()">Lookup</button>
+        </div>
+        <div id="otp-result"></div>
+      </div>
+      <div class="card">
+        <h3>All OTP Messages</h3>
+        <div id="otp-list"></div>
+      </div>
+    </div>
+
+    <!-- ── Test Send ──────────────────────────────────────────────────────── -->
+    <div id="tab-test-send" class="tab-content">
+      <div class="card">
+        <h3>Send a Test Message</h3>
+        <form id="send-form" onsubmit="App.sendTest(event)">
+          <div class="fg">
+            <label>Template Key</label>
+            <select class="sel" id="s-tpl" onchange="App.tplChange()" required style="width:100%">
+              <option value="">— choose template —</option>
+            </select>
+          </div>
+          <div class="fg" id="s-tpl-info" style="display:none">
+            <div class="info-pill" id="s-tpl-desc"></div>
+          </div>
+          <div class="fg">
+            <label>Recipient Phone</label>
+            <input class="inp" id="s-phone" placeholder="+2010xxxxxxx" required style="width:100%">
+          </div>
+          <div class="fg">
+            <label>Locale</label>
+            <select class="sel" id="s-locale" style="width:100%">
+              <option value="ar">Arabic (ar)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Tenant ID <span style="font-weight:400">(optional)</span></label>
+            <input class="inp" id="s-tenant" placeholder="tenant-uuid" style="width:100%">
+          </div>
+          <div class="fg">
+            <label>Clinic ID <span style="font-weight:400">(optional)</span></label>
+            <input class="inp" id="s-clinic" placeholder="clinic-uuid" style="width:100%">
+          </div>
+          <div class="fg">
+            <label>Payload (JSON)</label>
+            <textarea class="inp" id="s-payload" rows="7" style="width:100%">{}</textarea>
+          </div>
+          <div class="err-pill" id="s-err" style="display:none"></div>
+          <button type="submit" class="btn btn-green">Send Test Message</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Cleanup ────────────────────────────────────────────────────────── -->
+    <div id="tab-cleanup" class="tab-content">
+      <div class="card danger-card">
+        <h3>Delete All Messages</h3>
+        <p>Permanently removes every message stored in the simulator.</p>
+        <button class="btn btn-red" onclick="App.delAll()">Delete All</button>
+      </div>
+      <div class="card">
+        <h3>Delete by Phone</h3>
+        <div class="cleanup-inp-row">
+          <input class="inp" id="del-phone" placeholder="+2010xxxxxxx">
+          <button class="btn btn-red btn-sm" onclick="App.delPhone()">Delete</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Delete by Clinic ID</h3>
+        <div class="cleanup-inp-row">
+          <input class="inp" id="del-clinic" placeholder="clinic-uuid">
+          <button class="btn btn-red btn-sm" onclick="App.delClinic()">Delete</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Delete by Tenant ID</h3>
+        <div class="cleanup-inp-row">
+          <input class="inp" id="del-tenant" placeholder="tenant-uuid">
+          <button class="btn btn-red btn-sm" onclick="App.delTenant()">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+
+  <!-- ── Message Detail Modal ───────────────────────────────────────────── -->
+  <div id="modal" class="modal" onclick="App.closeModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="App.closeModal()">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+<script src="app.js"></script>
+</body>
+</html>
