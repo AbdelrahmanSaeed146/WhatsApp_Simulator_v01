@@ -83,9 +83,9 @@ const TEMPLATES = {
     templateKey: 'team_invite',
     category: 'utility',
     isOtp: false,
-    required: ['clinicName', 'inviteUrl'],
-    arabic: 'تمت دعوتك للانضمام إلى {{clinicName}}. اضغط هنا لقبول الدعوة: {{inviteUrl}}',
-    english: 'You have been invited to join {{clinicName}}. Click here to accept: {{inviteUrl}}'
+    required: ['inviteeName', 'clinicName', 'inviteUrl'],
+    arabic: 'مرحبًا {{inviteeName}}، تمت دعوتك للانضمام إلى {{clinicName}}. اضغط هنا لقبول الدعوة: {{inviteUrl}}',
+    english: 'Hello {{inviteeName}}, you have been invited to join {{clinicName}}. Click here to accept: {{inviteUrl}}'
   },
   data_export: {
     templateKey: 'data_export',
